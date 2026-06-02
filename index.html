@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Send The Vibe Bridge</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #07070e;
+      color: #F2F2F8;
+      height: 580px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+    .drag-bar {
+      height: 40px;
+      background: rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+    .drag-bar .title { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+    .close-btn {
+      -webkit-app-region: no-drag;
+      background: none; border: none; color: rgba(255,255,255,0.3);
+      cursor: pointer; font-size: 18px; padding: 4px 8px; border-radius: 4px;
+    }
+    .close-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .content { padding: 20px 24px; -webkit-app-region: no-drag; }
+    .logo { text-align: center; margin-bottom: 20px; }
+    .logo .wordmark { font-size: 18px; font-weight: 900; letter-spacing: 4px; color: #00C8F0; }
+    .logo .sub { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+
+    .status-pill {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; border: 1px solid;
+    }
+    .status-pill.connected { background: rgba(37,196,107,0.08); border-color: rgba(37,196,107,0.2); }
+    .status-pill.disconnected { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); }
+    .status-pill.error { background: rgba(255,95,95,0.08); border-color: rgba(255,95,95,0.2); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .connected .status-dot { background: #25c46b; box-shadow: 0 0 6px #25c46b; }
+    .disconnected .status-dot { background: #555; }
+    .error .status-dot { background: #ff5f5f; }
+    .status-text { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 26px; font-weight: 700; color: #00C8F0; line-height: 1; }
+    .stat-label { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+    /* VDJ Connect Card */
+    .vdj-card {
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+      border: 1px solid; display: flex; align-items: center; justify-content: space-between;
+    }
+    .vdj-card.connected { background: rgba(120,0,255,0.08); border-color: rgba(120,0,255,0.25); }
+    .vdj-card.disconnected { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.08); }
+    .vdj-card .vdj-label { font-size: 12px; font-weight: 600; }
+    .vdj-card .vdj-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 5px; }
+    .form-group input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 14px; outline: none; }
+    .form-group input:focus { border-color: #00C8F0; }
+
+    .btn { width: 100%; padding: 11px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, #00C8F0, #0099cc); color: #07070e; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-vdj { background: linear-gradient(135deg, rgba(120,0,255,0.8), rgba(80,0,200,0.8)); color: #fff; margin-bottom: 8px; }
+    .btn-vdj:hover { opacity: 0.9; }
+    .btn-vdj.connected { background: rgba(120,0,255,0.15); border: 1px solid rgba(120,0,255,0.3); color: #a855f7; }
+    .btn-logout { background: rgba(255,95,95,0.1); border: 1px solid rgba(255,95,95,0.2); color: #ff5f5f; margin-top: 6px; }
+    .btn-logout:hover { background: rgba(255,95,95,0.2); }
+
+    .error-msg { font-size: 12px; color: #ff5f5f; text-align: center; margin-top: 8px; min-height: 16px; }
+    .dj-name { text-align: center; font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+    .footer { text-align: center; font-size: 10px; color: rgba(255,255,255,0.15); margin-top: 12px; letter-spacing: 1px; }
+
+    #login-section { display: block; }
+    #connected-section { display: none; }
+  </style>
+</head>
+<body>
+  <div class="drag-bar">
+    <span class="title">Send The Vibe · VDJ Bridge</span>
+    <button class="close-btn" onclick="window.close()">×</button>
+  </div>
+
+  <div class="content">
+    <div class="logo">
+      <div class="wordmark">SEND THE VIBE</div>
+      <div class="sub">VirtualDJ Bridge</div>
+    </div>
+
+    <div class="status-pill disconnected" id="status-pill">
+      <div class="status-dot"></div>
+      <div class="status-text" id="status-text">Not connected</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-section">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()">Connect →</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+
+    <!-- CONNECTED -->
+    <div id="connected-section">
+      <div class="dj-name" id="dj-name"></div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-mirrored">0</div>
+          <div class="stat-label">Mirrored Tonight</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="font-size:11px;padding-top:8px;color:#25c46b;" id="stat-status">LIVE</div>
+          <div class="stat-label">STV Status</div>
+        </div>
+      </div>
+
+      <!-- VDJ Connection -->
+      <div class="vdj-card disconnected" id="vdj-card">
+        <div>
+          <div class="vdj-label" id="vdj-card-label">🎧 VirtualDJ — Not connected</div>
+          <div class="vdj-sub" id="vdj-card-sub">Sign in to start mirroring requests</div>
+        </div>
+      </div>
+
+      <button class="btn btn-vdj" id="vdj-btn" onclick="doVDJConnect()">🎧 Connect VirtualDJ</button>
+      <button class="btn btn-logout" onclick="doLogout()">Disconnect Send The Vibe</button>
+    </div>
+
+    <div class="footer">sendthevibe.net · Polling every 10s</div>
+  </div>
+
+  <script>
+    const pill = document.getElementById('status-pill');
+    const statusText = document.getElementById('status-text');
+
+    function setStatus(s, msg) {
+      pill.className = `status-pill ${s}`;
+      statusText.textContent = msg || s;
+    }
+
+    function setVDJConnected(connected) {
+      const card = document.getElementById('vdj-card');
+      const btn = document.getElementById('vdj-btn');
+      const label = document.getElementById('vdj-card-label');
+      const sub = document.getElementById('vdj-card-sub');
+      if (connected) {
+        card.className = 'vdj-card connected';
+        label.textContent = '🎧 VirtualDJ — Connected ✓';
+        sub.textContent = 'Requests are mirroring into VDJ automatically';
+        btn.textContent = '🔄 Reconnect VirtualDJ';
+        btn.className = 'btn btn-vdj connected';
+      } else {
+        card.className = 'vdj-card disconnected';
+        label.textContent = '🎧 VirtualDJ — Not connected';
+        sub.textContent = 'Sign in to start mirroring requests';
+        btn.textContent = '🎧 Connect VirtualDJ';
+        btn.className = 'btn btn-vdj';
+      }
+    }
+
+    function showConnected(data) {
+      document.getElementById('login-section').style.display = 'none';
+      document.getElementById('connected-section').style.display = 'block';
+      document.getElementById('dj-name').textContent = data.djName || '';
+      document.getElementById('stat-mirrored').textContent = data.mirroredTonight || 0;
+      setStatus(data.status || 'connected', data.message || 'Connected');
+      setVDJConnected(data.vdjConnected);
+    }
+
+    function showLogin() {
+      document.getElementById('login-section').style.display = 'block';
+      document.getElementById('connected-section').style.display = 'none';
+      setStatus('disconnected', 'Not connected — log in below');
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('login-btn');
+      const err = document.getElementById('error-msg');
+      if (!email || !password) { err.textContent = 'Enter your email and password'; return; }
+      btn.disabled = true; btn.textContent = 'Connecting...'; err.textContent = '';
+      const result = await window.bridge.login(email, password);
+      btn.disabled = false; btn.textContent = 'Connect →';
+      if (result.ok) {
+        showConnected({ djName: result.djName, vdjConnected: result.vdjConnected, mirroredTonight: 0, message: `Connected as ${result.djName}` });
+      } else {
+        err.textContent = result.error || 'Login failed';
+        setStatus('error', 'Login failed');
+      }
+    }
+
+    async function doVDJConnect() {
+      await window.bridge.connectVDJ();
+      document.getElementById('vdj-card-sub').textContent = 'Sign in to VirtualDJ in the browser window that just opened...';
+    }
+
+    async function doLogout() {
+      await window.bridge.logout();
+      showLogin();
+    }
+
+    window.bridge.onStatusUpdate((data) => {
+      if (data.status === 'connected') showConnected(data);
+      else if (data.status === 'disconnected') showLogin();
+      else setStatus('error', data.message);
+      document.getElementById('stat-mirrored').textContent = data.mirroredTonight || 0;
+    });
+
+    window.bridge.onVDJConnected((data) => {
+      setVDJConnected(data.connected);
+      if (data.connected) {
+        document.getElementById('vdj-card-sub').textContent = 'Requests are mirroring into VDJ automatically';
+      }
+    });
+
+    window.bridge.onRefresh(async () => {
+      const state = await window.bridge.getState();
+      if (state.status === 'connected') showConnected(state);
+      else { showLogin(); if (state.savedEmail) document.getElementById('email').value = state.savedEmail; }
+    });
+
+    document.getElementById('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+
+    window.bridge.getState().then(state => {
+      if (state.status === 'connected') showConnected(state);
+      else { showLogin(); if (state.savedEmail) document.getElementById('email').value = state.savedEmail; }
+    });
+  </script>
+</body>
+</html>

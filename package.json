@@ -1,0 +1,31 @@
+{
+  "name": "stv-bridge",
+  "version": "1.0.0",
+  "description": "Send The Vibe → VirtualDJ Bridge",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "net.sendthevibe.bridge",
+    "productName": "Send The Vibe Bridge",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "electron-store": "^8.1.0",
+    "node-fetch": "^2.7.0"
+  }
+}
